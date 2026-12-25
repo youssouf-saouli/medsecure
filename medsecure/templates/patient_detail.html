@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% block title %}{{ patient.last_name }}{% endblock %}{% block crumb %}<a href="{{ url_for('patients') }}">{{ t('patients') }}</a> / P-{{ '%04d' % patient.id }}{% endblock %}
+{% from "_ui.html" import avatar %}{% block sidectx %}<div class="ctx"><p class="lbl">{{ t('current_patient') }}</p><p class="ctx-name">{{ patient.last_name|upper }} {{ patient.first_name }}</p><p class="mono dim">P-{{ '%04d' % patient.id }}</p><p class="mono dim">{{ patient.birth_date }} · {{ t('age_y', n=patient.birth_date|age) }}</p></div>{% endblock %}
+{% block content %}
+<section class="banner" aria-label="{{ t('current_patient') }}">
+ <div class="who big">{{ avatar(patient, "lg") }}<div><h1>{{ patient.last_name|upper }} <span class="fn">{{ patient.first_name }}</span></h1>
+ <p class="mono dim">P-{{ '%04d' % patient.id }} · {{ t('dob') }} {{ patient.birth_date }} · {{ t('age_y', n=patient.birth_date|age) }}</p></div></div>
+ <dl class="nir"><dt>{{ t('nir') }}</dt><dd>
+  {% if session.role == 'medecin' %}<span class="masked mono" aria-label="{{ t('masked_role') }}">• ••• •• •• ••• •••</span><span id="nir-full" class="mono" hidden>{{ nir }}</span>
+   <button type="button" class="ghost small" data-reveal aria-controls="nir-full" aria-expanded="false" data-show="{{ t('reveal') }}" data-hide="{{ t('hide') }}">{{ t('reveal') }}</button>
+  {% else %}<span class="mono">{{ nir }}</span> <span class="flag">{{ t('masked_role') }}</span>{% endif %}</dd></dl>
+</section>
+<p class="logged">{{ t('logged_view') }}</p>
+
+<section class="panel"><h2>{{ t('id_admin') }}</h2>
+ <dl class="kv wide"><dt>{{ t('phone') }}</dt><dd class="mono">{{ patient.phone }}</dd>
+ {% if medical %}<dt>Email</dt><dd class="mono">{{ patient.email }}</dd>{% endif %}</dl>
+ {% if not medical %}<p class="note">{{ t('secretary_note') }}</p>{% endif %}
+</section>
+{% if medical %}
+<section class="panel"><h2>{{ t('consultations') }} <span class="count">{{ consultations|length }}</span></h2>
+ <div class="tablewrap"><table class="grid"><thead><tr><th>{{ t('date') }}</th><th>{{ t('doctor') }}</th><th>{{ t('diagnosis') }}</th><th>{{ t('notes') }}</th></tr></thead><tbody>
+ {% for c in consultations %}<tr><td class="mono nowrap">{{ c.visit_date }}</td><td class="mono">{{ c.doctor_name }}</td><td class="strong">{{ c.diagnosis }}</td><td>{{ c.notes }}</td></tr>{% endfor %}
+ </tbody></table></div>
+</section>
+<section class="panel"><h2>{{ t('labs') }} <span class="count">{{ lab_results|length }}</span></h2>
+ <div class="tablewrap"><table class="grid"><thead><tr><th>{{ t('date') }}</th><th>{{ t('test') }}</th><th class="r">{{ t('result') }}</th><th>{{ t('unit') }}</th></tr></thead><tbody>
+ {% for r in lab_results %}<tr><td class="mono nowrap">{{ r.test_date }}</td><td>{{ r.test_name }}</td><td class="mono r strong">{{ r.result_value }}</td><td class="dim">{{ r.unit }}</td></tr>{% endfor %}
+ </tbody></table></div>
+</section>
+{% if session.role == 'medecin' %}
+<section class="panel"><h2>{{ t('add_note') }}</h2>
+ <form method="POST" action="{{ url_for('add_note', patient_id=patient.id) }}">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <p class="flash warn" id="note-warn">{{ t('note_warn') }}</p>
+  <label for="note">{{ t('notes') }}</label><textarea id="note" name="note" maxlength="{{ max_note }}" aria-describedby="note-warn" placeholder="Try: <script>alert('xss')</script>"></textarea>
+  <div class="formrow"><button type="submit">{{ t('save') }}</button><span class="note">{{ t('note_hint') }} <span class="code">CSRF</span> <span class="code">autoescape</span></span></div>
+ </form>
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}

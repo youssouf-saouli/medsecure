@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="{{ lang() }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}MedSecure{% endblock %} · MedSecure</title>
+<meta name="description" content="{{ t('tagline') }} Flask demo: SQL hardening, OWASP Top 10, RBAC, audit trail, privacy-preserving ML. By Youssouf SAOULI.">
+<meta name="author" content="Youssouf SAOULI">
+<meta name="theme-color" content="#17332E">
+<meta property="og:title" content="MedSecure — Healthcare data security">
+<meta property="og:description" content="{{ t('tagline') }}">
+<meta property="og:type" content="website">
+<meta property="og:image" content="{{ url_for('static', filename='og.png', _external=True) }}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32.png') }}">
+<link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+{% macro icon(d) %}<svg viewBox="0 0 24 24" aria-hidden="true">{{ d|safe }}</svg>{% endmacro %}
+{% set ep = request.endpoint %}
+{% if session.user_id %}
+<header class="bar">
+ <a class="brand" href="{{ url_for('patients') }}"><img src="{{ url_for('static', filename='logo-dark.svg') }}" alt="MedSecure" width="129" height="34"></a>
+ <span class="env">{{ t('env') }}</span>
+ <span class="grow"></span>
+ <span class="sess" title="{{ t('session') }}"><span class="k">{{ t('signed_in') }}</span> <span class="dn">{{ session.display_name or session.username }}</span> <span class="mono">{{ session.username }}</span> <span class="role-tag role-{{ session.role }}">{{ role_label(session.role) }}</span></span>
+ {% include "_lang.html" %}
+ <a class="barbtn" href="{{ url_for('logout') }}">{{ t('logout') }}</a>
+</header>
+<div class="shell">
+ <aside class="side">
+  <nav aria-label="{{ t('workspace') }}">
+   <p class="lbl">{{ t('workspace') }}</p>
+   <a class="nav" href="{{ url_for('patients') }}" {% if ep in ('patients','patient_detail') %}aria-current="page"{% endif %}>{{ t('patients') }}</a>
+   {% if session.role in ('medecin','admin') %}<a class="nav" href="{{ url_for('risk') }}" {% if ep=='risk' %}aria-current="page"{% endif %}>{{ t('risk_nav') }}</a>{% endif %}
+   {% if session.role == 'admin' %}
+   <p class="lbl">{{ t('admin_tools') }}</p>
+   <a class="nav" href="{{ url_for('audit_log') }}" {% if ep=='audit_log' %}aria-current="page"{% endif %}>{{ t('audit') }}</a>
+   <a class="nav" href="{{ url_for('export_csv') }}">{{ t('export') }} <span class="ext">.csv</span></a>
+   {% endif %}
+  </nav>
+  {% block sidectx %}{% endblock %}
+  <p class="foot">{{ t('footer') }}</p>
+ </aside>
+ <main id="main">
+  <div class="crumb">{% block crumb %}MedSecure{% endblock %}</div>
+  {% include "_flash.html" %}
+  {% block content %}{% endblock %}
+ </main>
+</div>
+{% else %}
+<div id="main">{% block bare %}{% endblock %}</div>
+{% endif %}
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>

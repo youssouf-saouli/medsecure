@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block title %}{{ t('login') }}{% endblock %}
+{% block bare %}
+<header class="bar"><span class="brand"><img src="{{ url_for('static', filename='logo-dark.svg') }}" alt="MedSecure" width="129" height="34"></span><span class="env">{{ t('env') }}</span><span class="grow"></span>{% include "_lang.html" %}</header>
+<div class="signin">
+ <section class="signin-form">
+  <h1>{{ t('sign_in_title') }}</h1>
+  <p class="sub">{{ t('sign_in_sub') }}</p>
+  {% include "_flash.html" %}
+  <form method="POST">
+   <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+   <label for="username">{{ t('username') }}</label><input id="username" name="username" autocomplete="username" spellcheck="false" required>
+   <label for="password">{{ t('password') }}</label><input id="password" type="password" name="password" autocomplete="current-password" required>
+   <button type="submit">{{ t('login') }}</button>
+  </form>
+  <p class="note">{{ t('try_hint')|safe }}</p>
+ </section>
+ <section class="signin-side">
+  <h2>{{ t('demo_accounts') }}</h2>
+  <p class="note">{{ t('demo_hint') }}</p>
+  <table class="grid accounts" role="group" aria-label="{{ t('pick_role') }}">
+   <thead><tr><th>{{ t('role') }}</th><th>{{ t('username') }}</th><th>{{ t('password') }}</th><th>{{ t('scope') }}</th><th><span class="skip">{{ t('use') }}</span></th></tr></thead>
+   <tbody>{% for u, p, r in demo_users %}<tr><td><span class="role-tag role-{{ r }}">{{ role_label(r) }}</span></td><td class="mono">{{ u }}</td><td class="mono">{{ p }}</td><td class="dim">{{ t('role_desc_' ~ r) }}</td>
+   <td class="r"><button type="button" class="role small" aria-pressed="false" data-u="{{ u }}" data-p="{{ p }}">{{ t('use') }}</button></td></tr>{% endfor %}</tbody>
+  </table>
+  <h2>{{ t('controls') }}</h2>
+  <dl class="kv">{% for i in range(1,7) %}{% set parts = t("ctl" ~ i).split(' → ') %}<dt>{{ parts[0] }}</dt><dd>{{ parts[1] if parts|length > 1 else '' }}</dd>{% endfor %}</dl>
+ </section>
+</div>
+{% endblock %}

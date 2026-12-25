@@ -1,0 +1,23 @@
+{
+  "framework": null,
+  "buildCommand": "python3 -m venv /tmp/build && /tmp/build/bin/pip install -q -r requirements.txt && /tmp/build/bin/python scripts/vercel_build.py",
+  "outputDirectory": "public",
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "medsecure/**",
+      "maxDuration": 15
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/api/index"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/cron/refresh",
+      "schedule": "17 5 * * *"
+    }
+  ]
+}

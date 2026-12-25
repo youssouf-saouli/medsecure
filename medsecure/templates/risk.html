@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% block title %}{{ t('risk_nav') }}{% endblock %}{% block crumb %}{{ t('workspace') }} / {{ t('risk_nav') }}{% endblock %}
+{% block content %}
+<h1>{{ t('risk_title') }}</h1>
+<p class="flash warn" role="note">{{ t('not_medical') }}</p>
+<div class="cols">
+<section class="panel"><h2>{{ t('inputs') }}</h2>
+<form method="POST" class="inputs">
+ <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+ <label for="age">{{ t('age') }}</label><input id="age" type="number" name="age" min="0" max="120" value="{{ request.form.age or 60 }}" required>
+ <label for="v">{{ t('visits') }}</label><input id="v" type="number" name="nb_visits_12m" min="0" max="100" value="{{ request.form.nb_visits_12m or 5 }}" required>
+ <label for="c">{{ t('comorb') }}</label><input id="c" type="number" name="comorbidity_score" min="0" max="10" value="{{ request.form.comorbidity_score or 3 }}" required>
+ <span></span><button type="submit">{{ t('predict') }}</button>
+</form>
+{% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+<p class="note">{{ t('validated') }}</p>
+</section>
+<section class="panel"><h2>{{ t('predicted') }}</h2>
+ {% if result is not none %}{% set pct = (result*100)|round|int %}{% set lvl = 'high' if pct >= 50 else ('moderate' if pct >= 20 else 'low') %}
+ <p class="score"><span class="mono">{{ pct }}</span><span class="pct">%</span> <span class="st {{ 'crit' if lvl=='high' else ('warn' if lvl=='moderate' else 'ok') }}">{{ t(lvl) }}</span></p>
+ <div class="scale" role="img" aria-label="{{ pct }}%"><i style="left:{{ pct }}%"></i></div>
+ <div class="scale-l mono"><span>0</span><span style="left:20%">20</span><span style="left:50%">50</span><span style="left:100%">100</span></div>
+ {% else %}<p class="note">{{ t('no_pred') }}</p>{% endif %}
+ <h2 class="mt">{{ t('model_card') }}</h2>
+ <dl class="kv wide"><dt>{{ t('model') }}</dt><dd>{{ t('logreg') }}</dd><dt>{{ t('train_n') }}</dt><dd class="mono">{{ model.n }}</dd><dt>{{ t('train_acc') }}</dt><dd class="mono">{{ '%.1f' % (model.accuracy*100) }} %</dd>
+ <dt>{{ t('features') }}</dt><dd class="mono">{{ features|join(', ') }}</dd>
+ <dt>{{ t('removed') }}</dt><dd class="mono struck">{{ dropped|join(', ') }}</dd></dl>
+</section>
+</div>
+<section class="panel"><h2>{{ t('sex_title') }}</h2>
+ <p>{{ t('sex_why') }}</p>
+ <div class="tablewrap"><table class="grid cmp"><thead><tr><th>{{ t('model') }}</th><th class="r">{{ t('sex_woman') }}</th><th class="r">{{ t('sex_man') }}</th><th class="r">{{ t('sex_unseen') }}</th><th class="r">{{ t('sex_brier') }}</th></tr></thead><tbody>
+ {% for k in ('with_sex', 'without_sex') %}{% set c = comparison[k] %}<tr><td>{{ t(k) }}</td><td class="mono r">{{ '%.0f' % (c.woman*100) }} %</td><td class="mono r">{{ '%.0f' % (c.man*100) }} %</td><td class="mono r">{{ c.unseen_correct }} / {{ model.n }}</td><td class="mono r">{{ '%.3f' % c.brier }}</td></tr>{% endfor %}
+ </tbody></table></div>
+</section>
+<p class="note">{{ t('sex_note') }}</p>
+{% endblock %}

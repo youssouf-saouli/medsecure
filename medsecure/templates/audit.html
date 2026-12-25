@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}{{ t('audit') }}{% endblock %}{% block crumb %}{{ t('admin_tools') }} / {{ t('audit') }}{% endblock %}
+{% block content %}
+{% set bad = rows|selectattr('action','in',['LOGIN_FAILED','ACCESS_DENIED'])|list %}
+<div class="head"><h1>{{ t('audit') }}</h1><span class="count">{{ t('n_events', n=rows|length) }}</span></div>
+<p class="sub">{{ t('audit_desc') }}</p>
+<dl class="stats"><div><dt>{{ t('events_total') }}</dt><dd>{{ rows|length }}</dd></div><div class="crit"><dt>{{ t('failed') }}</dt><dd>{{ bad|length }}</dd></div></dl>
+<div class="tablewrap"><table class="grid audit">
+<thead><tr><th>{{ t('when') }}</th><th>{{ t('action') }}</th><th>{{ t('user') }}</th><th>{{ t('target') }}</th><th>IP</th><th>{{ t('outcome') }}</th></tr></thead><tbody>
+{% for r in rows %}{% set w = 'FAIL' in r.action or 'DENIED' in r.action %}<tr class="{{ 'warn' if w }}"><td class="mono nowrap tl">{{ r.accessed_at }}</td><td class="mono strong">{{ r.action }}</td><td class="mono">{{ r.username or '—' }}</td><td class="mono dim">{{ r.target or '—' }}</td><td class="mono dim">{{ r.ip }}</td><td>{% if w %}<span class="st crit">{{ t('flagged') }}</span>{% else %}<span class="st ok">{{ t('ok') }}</span>{% endif %}</td></tr>
+{% else %}<tr><td colspan="6" class="dim">{{ t('no_events') }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

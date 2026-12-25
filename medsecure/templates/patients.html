@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}{{ t('patients') }}{% endblock %}{% block crumb %}{{ t('workspace') }} / {{ t('patients') }}{% endblock %}
+{% from "_ui.html" import avatar %}{% block content %}
+<div class="hello"><h1>{{ t('greet_' ~ daypart, u=session.display_name or session.username) }}</h1>
+<p class="sub">{{ t('greet_sub_appts', a=appts|length, n=patients|length) }} {{ t('patients_sub').split('. ')[-1] }}</p></div>
+<section class="panel today"><h2>{{ t('today_appts') }} <span class="count">{{ t('demo_data') }}</span></h2>
+{% if appts %}<ol class="appts">{% for a in appts %}<li><span class="mono time">{{ a.starts_at[11:16] }}</span><span class="who">{{ avatar({'id': a.pid, 'first_name': a.first_name, 'last_name': a.last_name}) }}<a href="{{ url_for('patient_detail', patient_id=a.pid) }}"><b>{{ a.last_name|upper }}</b> {{ a.first_name }}</a></span><span class="dim">{{ a.reason }}</span></li>{% endfor %}</ol>
+{% else %}<p class="note">{{ t('no_appts') }}</p>{% endif %}</section>
+<h2>{{ t('patients') }} <span class="count">{{ t('n_patients', n=patients|length) }}</span></h2>
+<form method="GET" class="toolbar" role="search"><label for="q" class="skip">{{ t('search') }}</label><input id="q" name="search" placeholder="{{ t('search_ph') }}" value="{{ search }}" spellcheck="false"><button>{{ t('search') }}</button></form>
+<div class="tablewrap"><table class="grid pt">
+<thead><tr><th>{{ t('last_name') }} / {{ t('first_name') }}</th><th>ID</th><th class="r">{{ t('birth_date') }}</th><th class="r">{{ t('age') }}</th><th>{{ t('phone') }}</th><th>{{ t('last_seen') }}</th><th><span class="skip">{{ t('open') }}</span></th></tr></thead><tbody>
+{% for p in patients %}<tr><td><span class="who">{{ avatar(p) }}<span><b>{{ p.last_name|upper }}</b> {{ p.first_name }}</span></span></td><td class="mono dim">P-{{ '%04d' % p.id }}</td><td class="mono r">{{ p.birth_date }}</td><td class="mono r">{{ p.birth_date|age }}</td><td class="mono">{{ p.phone }}</td><td>{% set d = p.last_visit|days_since %}{% if d is none %}<span class="dim">{{ t('never') }}</span>{% else %}<span class="mono">{{ p.last_visit[:10] }}</span> {% if d > 180 %}<span class="st warn">{{ t('follow_up') }}</span>{% else %}<span class="st ok">{{ t('seen_recent') }}</span>{% endif %}{% endif %}</td>
+<td class="r"><a href="{{ url_for('patient_detail', patient_id=p.id) }}">{{ t('open') }}</a></td></tr>
+{% else %}<tr><td colspan="8" class="dim">{{ t('none') }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="foot-note"><span class="code">parameterised SQL</span> · <span class="code">audit: VIEW_PATIENT</span></p>
+{% endblock %}
