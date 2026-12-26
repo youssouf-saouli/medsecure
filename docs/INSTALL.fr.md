@@ -22,9 +22,9 @@ Ouvrez **http://127.0.0.1:5000** dans votre navigateur et connectez-vous avec un
 
 | Identifiant | Mot de passe | Rôle |
 |---|---|---|
-| dr.martin | med2024 | Médecin |
-| sec.dupont | sec2024 | Secrétaire |
-| admin.sys | admin123 | Administrateur |
+| dr.martin | lilac-martin-58 | Médecin |
+| sec.dupont | amber-dupont-31 | Secrétaire |
+| admin.sys | cedar-system-74 | Administrateur |
 
 Les boutons **EN / FR** en haut de la page changent la langue. Arrêtez le serveur avec **Ctrl + C** dans le terminal.
 

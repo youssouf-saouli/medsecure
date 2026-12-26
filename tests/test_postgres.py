@@ -130,7 +130,7 @@ def test_log_triggers_also_stop_the_owner(owner):
 
 
 def test_every_page_as_secretary(browser):
-    c = browser("sec.dupont", "sec2024")
+    c = browser("sec.dupont", "amber-dupont-31")
     assert "BERNARD" in page(c, "/patients") and "BERNARD" in page(c, "/patients?search=Bern")
     html = page(c, "/patient/1")
     assert MASKED in html and NIR not in html and "Mild hypertension" not in html
@@ -138,7 +138,7 @@ def test_every_page_as_secretary(browser):
 
 
 def test_every_page_as_doctor(browser):
-    c = browser("dr.martin", "med2024")
+    c = browser("dr.martin", "lilac-martin-58")
     assert "Dr Claire Martin" in page(c, "/patients")
     for i in range(1, 6):
         page(c, f"/patient/{i}")
@@ -150,7 +150,7 @@ def test_every_page_as_doctor(browser):
 
 
 def test_every_page_as_admin(browser):
-    c = browser("admin.sys", "admin123")
+    c = browser("admin.sys", "cedar-system-74")
     page(c, "/patients"), page(c, "/risk")
     html = page(c, "/patient/1")
     assert MASKED in html and NIR not in html and "Mild hypertension" in html and "alice.bernard@example.com" in html
@@ -162,7 +162,7 @@ def test_every_page_as_admin(browser):
 
 
 def test_visitor_note_is_private_audited_and_reset(browser, owner):
-    a, b = browser("dr.martin", "med2024"), browser("dr.martin", "med2024")
+    a, b = browser("dr.martin", "lilac-martin-58"), browser("dr.martin", "lilac-martin-58")
     a.post("/patient/1/note", data={"note": "only-for-me", "_csrf": token(a, "/patient/1")})
     assert "only-for-me" in page(a, "/patient/1") and "only-for-me" not in page(b, "/patient/1")
     last = owner.execute("SELECT username FROM access_log WHERE action = 'DB_INSERT_CONSULTATIONS' ORDER BY id DESC").fetchone()
@@ -178,7 +178,7 @@ def test_visitor_note_is_private_audited_and_reset(browser, owner):
 
 def test_login_limit(browser, pg):
     from app import app
-    browser("dr.martin", "med2024")
+    browser("dr.martin", "lilac-martin-58")
     c = app.test_client()
     codes = [c.post("/login", data={"username": "x", "password": "y", "_csrf": token(c)}).status_code for _ in range(5)]
     assert codes == [200] * 4 + [429]
@@ -196,7 +196,7 @@ assert 'POSTGRES_URL_NON_POOLING' not in os.environ
 c = app.test_client(); base = 'https://localhost'
 import re
 t = re.search(r'name="_csrf" value="([^"]+)"', c.get('/login', base_url=base).text).group(1)
-c.post('/login', base_url=base, data={'username': 'dr.martin', 'password': 'med2024', '_csrf': t}, headers={'Referer': base})
+c.post('/login', base_url=base, data={'username': 'dr.martin', 'password': 'lilac-martin-58', '_csrf': t}, headers={'Referer': base})
 assert '%s' in c.get('/patient/1', base_url=base).text and c.get('/cron/refresh', base_url=base).status_code == 200
 print('site ok')""" % NIR
     try:

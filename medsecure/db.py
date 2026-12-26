@@ -16,16 +16,16 @@ import sqlite3
 import tempfile
 from datetime import date, datetime, time, timedelta
 
-from werkzeug.security import generate_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 
 DEFAULT_DB = os.path.join(tempfile.gettempdir(), "medsecure_demo.sqlite3")
 SQL_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sql")
 PG_ROLE = {"medecin": "ms_medecin", "secretaire": "ms_secretaire", "admin": "ms_admin"}
 
 DEMO_USERS = [
-    ("dr.martin", "med2024", "medecin"),
-    ("sec.dupont", "sec2024", "secretaire"),
-    ("admin.sys", "admin123", "admin"),
+    ("dr.martin", "lilac-martin-58", "medecin"),
+    ("sec.dupont", "amber-dupont-31", "secretaire"),
+    ("admin.sys", "cedar-system-74", "admin"),
 ]
 
 SQLITE_SCHEMA = """
@@ -188,11 +188,14 @@ def seed(conn):
     rebuilt with dates relative to today. Works on SQLite and on PostgreSQL."""
     pg = conn.pg
     for i, (u, p, r) in enumerate(DEMO_USERS, 1):
-        if not conn.execute("SELECT id FROM app_users WHERE username = ?", (u,)).fetchone():
+        row = conn.execute("SELECT password_hash FROM app_users WHERE username = ?", (u,)).fetchone()
+        if not row:
             conn.execute("INSERT INTO app_users (id, username, password_hash, role, display_name) VALUES (?, ?, ?, ?, ?)",
                          (i, u, generate_password_hash(p), r, DISPLAY_NAMES[u]))
         else:
             conn.execute("UPDATE app_users SET display_name = ? WHERE username = ?", (DISPLAY_NAMES[u], u))
+            if not check_password_hash(row["password_hash"], p):
+                conn.execute("UPDATE app_users SET password_hash = ? WHERE username = ?", (generate_password_hash(p), u))
     for i, (fn, ln, bd, email, nir, phone) in enumerate(PATIENTS, 1):
         if conn.execute("SELECT id FROM patient_data WHERE id = ?", (i,)).fetchone():
             continue

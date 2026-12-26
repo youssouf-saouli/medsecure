@@ -11,7 +11,7 @@ with sync_playwright() as p:
     br=p.chromium.launch()
     for dev,vp in [("desktop",dict(width=1440,height=900)),("mobile",dict(width=390,height=844))]:
         for lang in ["en","fr"]:
-            for user,pw,pages in [("admin.sys","admin123",["audit"]),("dr.martin","med2024",["patients","record","ml"])]:
+            for user,pw,pages in [("admin.sys","cedar-system-74",["audit"]),("dr.martin","lilac-martin-58",["patients","record","ml"])]:
                 c=br.new_context(viewport=vp,device_scale_factor=1); pg=c.new_page()
                 pg.goto(B+f"/lang/{lang}"); pg.goto(B+"/login")
                 tick(2 if (user=="admin.sys" and dev=="desktop") else 1)

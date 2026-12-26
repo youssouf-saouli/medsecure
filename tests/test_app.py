@@ -35,7 +35,7 @@ def test_login_page_shows_demo_accounts(client):
 
 
 def test_valid_and_invalid_login(client):
-    assert "Welcome" in login(client, "dr.martin", "med2024").get_data(as_text=True)
+    assert "Welcome" in login(client, "dr.martin", "lilac-martin-58").get_data(as_text=True)
     client.get("/logout")
     assert "Invalid credentials" in login(client, "dr.martin", "nope").get_data(as_text=True)
 
@@ -49,7 +49,7 @@ def test_csrf_required(client):
 
 
 def test_xss_is_escaped(client):
-    login(client, "dr.martin", "med2024")
+    login(client, "dr.martin", "lilac-martin-58")
     t = token(client, "/patient/1")
     client.post("/patient/1/note", data={"note": "<script>alert(1)</script>", "_csrf": t})
     html = client.get("/patient/1").get_data(as_text=True)
@@ -57,13 +57,13 @@ def test_xss_is_escaped(client):
 
 
 def test_rbac(client):
-    login(client, "sec.dupont", "sec2024")
+    login(client, "sec.dupont", "amber-dupont-31")
     html = client.get("/patient/1").get_data(as_text=True)
     assert "2850315123456" not in html and "285031****456" in html
     assert client.get("/export").status_code == 302
     assert client.get("/audit").status_code == 302
     client.get("/logout")
-    login(client, "admin.sys", "admin123")
+    login(client, "admin.sys", "cedar-system-74")
     r = client.get("/export")
     assert r.status_code == 200 and b"2850315123456" not in r.data
     assert b"LOGIN_SUCCESS" in client.get("/audit").data
@@ -109,7 +109,7 @@ def test_sex_is_not_an_input_and_comparison_is_true():
 
 
 def test_risk_page_says_teaching_demo(client):
-    login(client, "dr.martin", "med2024")
+    login(client, "dr.martin", "lilac-martin-58")
     r = client.post("/risk", data={"age": 60, "nb_visits_12m": 5, "comorbidity_score": 3, "_csrf": token(client, "/risk")})
     html = r.get_data(as_text=True)
     assert "Teaching demo, not medical advice" in html and "Without sex" in html and 'name="gender"' not in html
@@ -143,7 +143,7 @@ def test_addresses_are_not_exposed(client, monkeypatch):
     monkeypatch.setenv("VERCEL", "1")
     client.environ_base["HTTP_X_VERCEL_FORWARDED_FOR"] = "198.51.100.77"
     bad = client.post("/login", data={"username": "me@example.com", "password": "y", "_csrf": token(client)})
-    login(client, "admin.sys", "admin123")
+    login(client, "admin.sys", "cedar-system-74")
     html = client.get("/audit").get_data(as_text=True)
     assert bad.status_code == 200 and "198.51.100.77" not in html and "198.51.100.0/24" in html
     assert "me@example.com" not in html and "unknown user" in html
@@ -154,12 +154,12 @@ def test_addresses_are_not_exposed(client, monkeypatch):
 
 def test_visitor_notes_are_private_capped_and_reset(client, monkeypatch):
     monkeypatch.setenv("CRON_SECRET", "s3cret")
-    login(client, "dr.martin", "med2024")
+    login(client, "dr.martin", "lilac-martin-58")
     client.post("/patient/1/note", data={"note": "Z" * 600, "_csrf": token(client, "/patient/1")})
     page = client.get("/patient/1").get_data(as_text=True)
     assert "Z" * 500 in page and "Z" * 501 not in page and "never type real patient data" in page
     with app.test_client() as other:
-        login(other, "dr.martin", "med2024")
+        login(other, "dr.martin", "lilac-martin-58")
         assert "ZZZ" not in other.get("/patient/1").get_data(as_text=True)
     refresh = lambda: client.get("/cron/refresh", headers={"Authorization": "Bearer s3cret"})
     refresh()

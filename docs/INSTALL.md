@@ -23,9 +23,9 @@ Open **http://127.0.0.1:5000** in your browser and log in with a demo account sh
 
 | Username | Password | Role |
 |---|---|---|
-| dr.martin | med2024 | Doctor |
-| sec.dupont | sec2024 | Secretary |
-| admin.sys | admin123 | Administrator |
+| dr.martin | lilac-martin-58 | Doctor |
+| sec.dupont | amber-dupont-31 | Secretary |
+| admin.sys | cedar-system-74 | Administrator |
 
 The **EN / FR** links in the header switch the language. Stop the server with **Ctrl + C** in the terminal.
 

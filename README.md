@@ -14,9 +14,9 @@ Open the live demo and log in with one of the demo accounts (also shown on the l
 
 | Username | Password | Role | What you can see |
 |---|---|---|---|
-| `dr.martin` | `med2024` | Doctor | Full records, add notes, AI risk model |
-| `sec.dupont` | `sec2024` | Secretary | Administrative data only (NIR masked, no medical history) |
-| `admin.sys` | `admin123` | Administrator | CSV export (masked), audit log, AI model |
+| `dr.martin` | `lilac-martin-58` | Doctor | Full records, add notes, AI risk model |
+| `sec.dupont` | `amber-dupont-31` | Secretary | Administrative data only (NIR masked, no medical history) |
+| `admin.sys` | `cedar-system-74` | Administrator | CSV export (masked), audit log, AI model |
 
 Things to try: type `' OR '1'='1` as username (SQL injection blocked), add the note `<script>alert(1)</script>` as the doctor (shown as text, not executed), fail the login 6 times (rate limit), then read the audit log as admin.
 

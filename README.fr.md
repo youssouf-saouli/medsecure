@@ -14,9 +14,9 @@ Ouvrez la démo et connectez-vous avec un compte de démonstration (aussi affich
 
 | Identifiant | Mot de passe | Rôle | Ce que vous voyez |
 |---|---|---|---|
-| `dr.martin` | `med2024` | Médecin | Dossiers complets, ajout de notes, modèle IA |
-| `sec.dupont` | `sec2024` | Secrétaire | Données administratives seulement (NIR masqué, pas d'historique médical) |
-| `admin.sys` | `admin123` | Administrateur | Export CSV (masqué), journal d'audit, modèle IA |
+| `dr.martin` | `lilac-martin-58` | Médecin | Dossiers complets, ajout de notes, modèle IA |
+| `sec.dupont` | `amber-dupont-31` | Secrétaire | Données administratives seulement (NIR masqué, pas d'historique médical) |
+| `admin.sys` | `cedar-system-74` | Administrateur | Export CSV (masqué), journal d'audit, modèle IA |
 
 À essayer : tapez `' OR '1'='1` en identifiant (injection SQL bloquée), ajoutez la note `<script>alert(1)</script>` en tant que médecin (affichée en texte, non exécutée), ratez la connexion 6 fois (limitation), puis lisez le journal d'audit en admin.
 
